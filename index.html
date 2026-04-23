@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巨蛋百年大計擘劃營 - 會議關鍵字文字雲</title>
+    
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入 ECharts 核心庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    
+    <!-- 引入 ECharts 文字雲擴充套件 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', sans-serif;
+            background-color: #f3f4f6; /* Tailwind gray-100 */
+        }
+        .chart-container {
+            width: 100%;
+            height: 450px; /* 加大高度讓單一圖表更好看 */
+        }
+        /* 隱藏內容的過渡樣式 */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- 頁面標題區塊 -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">巨蛋百年大計擘劃營</h1>
+            <p class="text-lg text-gray-600">第一次會議共識關鍵字視覺化分析</p>
+        </header>
+
+        <!-- 主選單 (Tab Navigation) -->
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-4 mb-8">
+            <button id="btn-tab1" onclick="switchTab(1)" class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all duration-300 bg-blue-600 text-white shadow-md hover:bg-blue-700">
+                主題一：存在的真正價值
+            </button>
+            <button id="btn-tab2" onclick="switchTab(2)" class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all duration-300 bg-white text-gray-600 shadow-sm hover:bg-gray-50">
+                主題二：目前定位與未來發展
+            </button>
+            <button id="btn-tab3" onclick="switchTab(3)" class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all duration-300 bg-white text-gray-600 shadow-sm hover:bg-gray-50">
+                主題三：核心價值與上市決策
+            </button>
+        </div>
+
+        <!-- 文字雲展示區塊 -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
+            
+            <!-- 主題一內容 -->
+            <div id="content1" class="tab-content active">
+                <div class="text-center mb-6">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-sm font-semibold px-4 py-1 rounded-full mb-3">主題一</span>
+                    <h2 class="text-2xl font-bold text-gray-800">存在的真正價值</h2>
+                    <p class="text-gray-500 mt-2">客戶承諾、員工照顧與永續發展</p>
+                </div>
+                <div id="cloud1" class="chart-container"></div>
+            </div>
+
+            <!-- 主題二內容 -->
+            <div id="content2" class="tab-content">
+                <div class="text-center mb-6">
+                    <span class="inline-block bg-emerald-100 text-emerald-800 text-sm font-semibold px-4 py-1 rounded-full mb-3">主題二</span>
+                    <h2 class="text-2xl font-bold text-gray-800">目前定位與未來發展</h2>
+                    <p class="text-gray-500 mt-2">解決缺工挑戰、邁向平台與集團化</p>
+                </div>
+                <div id="cloud2" class="chart-container"></div>
+            </div>
+
+            <!-- 主題三內容 -->
+            <div id="content3" class="tab-content">
+                <div class="text-center mb-6">
+                    <span class="inline-block bg-purple-100 text-purple-800 text-sm font-semibold px-4 py-1 rounded-full mb-3">主題三</span>
+                    <h2 class="text-2xl font-bold text-gray-800">核心價值與上市決策</h2>
+                    <p class="text-gray-500 mt-2">標準制定、資金運用與現狀評估</p>
+                </div>
+                <div id="cloud3" class="chart-container"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 定義共用的顏色生成器，讓文字雲色彩繽紛且專業
+        function createRandomColor(baseHue) {
+            return function () {
+                let h = baseHue + Math.round(Math.random() * 40 - 20); 
+                let s = Math.round(Math.random() * 50 + 50) + '%';    
+                let l = Math.round(Math.random() * 40 + 30) + '%';    
+                return `hsl(${h}, ${s}, ${l})`;
+            };
+        }
+
+        // --- 資料設定 (權重 value 決定字體大小) ---
+        
+        const data1 = [
+            { name: "放心與信任", value: 120 }, { name: "照顧員工", value: 110 }, { name: "安全感", value: 100 },
+            { name: "循環經濟", value: 95 }, { name: "永續商業模式", value: 90 }, { name: "解決問題", value: 85 },
+            { name: "三方共好", value: 80 }, { name: "專業可信任", value: 80 }, { name: "高效率低碳空間", value: 75 },
+            { name: "創造就業", value: 70 }, { name: "標準化與模組化", value: 70 }, { name: "無後顧之憂", value: 65 },
+            { name: "準時完工", value: 60 }, { name: "實現夢想", value: 60 }, { name: "優質全面團隊", value: 55 },
+            { name: "幸福追求", value: 55 }, { name: "降低風險成本", value: 50 }, { name: "空間轉換能力", value: 45 },
+            { name: "改善產業環境", value: 45 }
+        ];
+
+        const data2 = [
+            { name: "一站式解決方案", value: 120 }, { name: "AI與平台企業", value: 115 }, { name: "人才斷層", value: 105 },
+            { name: "硬體統包整合", value: 100 }, { name: "全場景整合規劃", value: 95 }, { name: "集團化", value: 90 },
+            { name: "數位化", value: 90 }, { name: "上游定義能力", value: 85 }, { name: "經驗變方法", value: 80 },
+            { name: "標準變制度", value: 80 }, { name: "缺工問題", value: 80 }, { name: "多角化", value: 75 },
+            { name: "全方位公司", value: 75 }, { name: "內部傳承", value: 70 }, { name: "異業結盟", value: 65 },
+            { name: "引進外勞", value: 60 }, { name: "接單型經營", value: 50 }, { name: "價格競爭", value: 50 },
+            { name: "營運效率", value: 45 }
+        ];
+
+        const data3 = [
+            { name: "產業標準制定者", value: 130 }, { name: "上市是工具", value: 110 }, { name: "籌措資金", value: 100 },
+            { name: "建立治理制度", value: 95 }, { name: "維持現狀", value: 90 }, { name: "吸引人才", value: 85 },
+            { name: "品牌信任度", value: 85 }, { name: "長久經驗與人才", value: 80 }, { name: "支持擴廠", value: 80 },
+            { name: "數位轉型", value: 75 }, { name: "品牌溢價", value: 75 }, { name: "安心與安全", value: 70 },
+            { name: "內部資訊風險", value: 65 }, { name: "外部資金需求", value: 60 }, { name: "不見得利大於弊", value: 55 }
+        ];
+
+        // 儲存 ECharts 實例
+        const charts = {};
+
+        function initWordCloud(elementId, data, baseHue) {
+            const chart = echarts.init(document.getElementById(elementId));
+            const option = {
+                tooltip: {
+                    show: true,
+                    formatter: function(item) {
+                        return `${item.name}<br/>權重 (重要性): ${item.value}`;
+                    }
+                },
+                series: [{
+                    type: 'wordCloud',
+                    shape: 'circle',
+                    left: 'center', top: 'center', width: '95%', height: '95%',
+                    sizeRange: [16, 60], // 調整字體大小範圍，讓重點字更突顯
+                    rotationRange: [-45, 45],
+                    rotationStep: 45,
+                    gridSize: 12,
+                    drawOutOfBound: false,
+                    layoutAnimation: true,
+                    textStyle: {
+                        fontFamily: 'sans-serif',
+                        fontWeight: 'bold',
+                        color: createRandomColor(baseHue)
+                    },
+                    emphasis: {
+                        textStyle: { textShadowBlur: 10, textShadowColor: '#333' }
+                    },
+                    data: data
+                }]
+            };
+            chart.setOption(option);
+            return chart;
+        }
+
+        // 初始化圖表
+        charts[1] = initWordCloud('cloud1', data1, 210); // 藍色系
+        charts[2] = initWordCloud('cloud2', data2, 150); // 綠色系
+        charts[3] = initWordCloud('cloud3', data3, 280); // 紫色系
+
+        // 分頁切換邏輯
+        function switchTab(tabIndex) {
+            // 1. 隱藏所有內容與重置按鈕樣式
+            for(let i=1; i<=3; i++) {
+                // 內容隱藏
+                document.getElementById('content' + i).classList.remove('active');
+                
+                // 按鈕重置為未選取狀態
+                const btn = document.getElementById('btn-tab' + i);
+                btn.className = "w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all duration-300 bg-white text-gray-600 shadow-sm hover:bg-gray-50";
+            }
+
+            // 2. 顯示選定的內容
+            document.getElementById('content' + tabIndex).classList.add('active');
+            
+            // 3. 更新選定按鈕的樣式 (依照主題給予不同顏色)
+            const activeBtn = document.getElementById('btn-tab' + tabIndex);
+            let activeColorClass = "";
+            if(tabIndex === 1) activeColorClass = "bg-blue-600 text-white shadow-md hover:bg-blue-700";
+            if(tabIndex === 2) activeColorClass = "bg-emerald-600 text-white shadow-md hover:bg-emerald-700";
+            if(tabIndex === 3) activeColorClass = "bg-purple-600 text-white shadow-md hover:bg-purple-700";
+            activeBtn.className = `w-full sm:w-auto px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${activeColorClass}`;
+
+            // 4. 重要！ECharts 在 hidden (display:none) 狀態下無法正確計算寬高
+            // 切換顯示後，必須呼叫 resize 重新渲染圖表大小
+            setTimeout(() => {
+                charts[tabIndex].resize();
+            }, 50);
+        }
+
+        // 監聽視窗大小改變，讓文字雲具備響應式效果
+        window.addEventListener('resize', function () {
+            charts[1].resize();
+            charts[2].resize();
+            charts[3].resize();
+        });
+
+    </script>
+</body>
+</html>
